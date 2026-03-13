@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STEM Shape Puzzle Game</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header-gradient py-2 mb-3">
+        <div class="container-fluid px-4 d-flex flex-wrap justify-content-between align-items-center">
+            <h1 class="h4 mb-0 fw-bold">
+                <i data-lucide="shapes" class="me-2"></i>STEM PUZZLE
+            </h1>
+            <div class="d-flex gap-2">
+                <button class="btn btn-light btn-sm d-flex align-items-center gap-1" onclick="undo()">
+                    <i data-lucide="undo-2" size="16"></i> Undo
+                </button>
+                <button class="btn btn-warning btn-sm d-flex align-items-center gap-1" onclick="resetGame()">
+                    <i data-lucide="refresh-ccw" size="16"></i> Reset
+                </button>
+                <button class="btn btn-danger btn-sm d-flex align-items-center gap-1" onclick="deleteShape()">
+                    <i data-lucide="trash-2" size="16"></i> Xóa
+                </button>
+                <button class="btn btn-success btn-sm d-flex align-items-center gap-1" onclick="finishGame()">
+                    <i data-lucide="check-circle" size="16"></i> Hoàn thành
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container-fluid px-4">
+        <div class="row g-3 main-row">
+            
+            <!-- Sidebar: Shape Library -->
+            <aside class="col-12 col-md-3 col-lg-2 h-100">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-white fw-bold text-center py-2 small">
+                        <i data-lucide="library" class="me-1"></i>THƯ VIỆN
+                    </div>
+                    <div class="card-body p-2 sidebar-scroll">
+                        <div class="row g-2">
+                            <div class="col-6 col-md-12">
+                                <div class="card shape-item border p-2" draggable="true" data-type="circle">
+                                    <div class="bg-light rounded-3 py-2 mb-1">
+                                        <i data-lucide="circle" style="color: #3498db; width: 32px; height: 32px;"></i>
+                                    </div>
+                                    <span class="x-small fw-medium">Hình Tròn</span>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-12">
+                                <div class="card shape-item border p-2" draggable="true" data-type="square">
+                                    <div class="bg-light rounded-3 py-2 mb-1">
+                                        <i data-lucide="square" style="color: #3498db; width: 32px; height: 32px;"></i>
+                                    </div>
+                                    <span class="x-small fw-medium">Hình Vuông</span>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-12">
+                                <div class="card shape-item border p-2" draggable="true" data-type="rect">
+                                    <div class="bg-light rounded-3 py-2 mb-1">
+                                        <i data-lucide="rectangle-horizontal" style="color: #3498db; width: 32px; height: 32px;"></i>
+                                    </div>
+                                    <span class="x-small fw-medium">Chữ Nhật</span>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-12">
+                                <div class="card shape-item border p-2" draggable="true" data-type="triangle">
+                                    <div class="bg-light rounded-3 py-2 mb-1">
+                                        <i data-lucide="triangle" style="color: #3498db; width: 32px; height: 32px;"></i>
+                                    </div>
+                                    <span class="x-small fw-medium">Tam Giác</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Canvas -->
+            <section class="col-12 col-md-6 col-lg-8 h-100">
+                <div id="game-canvas" data-placeholder="Kéo hình từ thư viện vào đây để bắt đầu">
+                    <!-- Shapes will be placed here -->
+                </div>
+            </section>
+
+            <!-- Tool Panel -->
+            <aside class="col-12 col-md-3 col-lg-2 h-100">
+                <div class="tool-panel h-100">
+                    <div id="tool-panel" class="card shadow-sm d-none h-100">
+                        <div class="card-header bg-white fw-bold text-center py-2 small">
+                            <i data-lucide="settings-2" class="me-1"></i>CÔNG CỤ
+                        </div>
+                        <div class="card-body p-2 sidebar-scroll">
+                            
+                            <!-- Color Palette -->
+                            <div class="mb-3">
+                                <label class="x-small fw-bold mb-2 d-block text-muted">MÀU SẮC</label>
+                                <div id="color-palette" class="d-flex flex-wrap justify-content-center">
+                                    <!-- Colors injected by JS -->
+                                </div>
+                            </div>
+
+                            <hr class="my-2">
+
+                            <!-- Transform Tools -->
+                            <div id="shape-tools">
+                                <label class="x-small fw-bold mb-2 d-block text-muted">CHỈNH HÌNH</label>
+                                
+                                <div class="d-flex flex-column gap-2">
+                                    <div class="btn-group w-100">
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="rotateShape(-15)">
+                                            <i data-lucide="rotate-ccw" size="14"></i>
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="rotateShape(15)">
+                                            <i data-lucide="rotate-cw" size="14"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="btn-group w-100">
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="resizeShape(10)">
+                                            <i data-lucide="zoom-in" size="14"></i>
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="resizeShape(-10)">
+                                            <i data-lucide="zoom-out" size="14"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    
+                    <!-- Default simple state -->
+                    <div id="empty-tool-msg" class="text-center p-3 text-muted x-small bg-white rounded-3 border h-100 d-flex flex-column justify-content-center">
+                        <i data-lucide="mouse-pointer-2" class="mb-2 d-block mx-auto opacity-50"></i>
+                        Chọn một hình để chỉnh sửa.
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- Summary Modal -->
+    <div class="modal fade" id="summaryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header header-gradient text-white border-0">
+                    <h5 class="modal-title fw-bold">KẾT QUẢ SẢN PHẨM</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <div class="mb-4">
+                        <i data-lucide="party-popper" class="text-warning mb-2" size="48"></i>
+                        <h4>Tuyệt vời!</h4>
+                        <p class="text-muted">Bạn đã hoàn thành tác phẩm của mình.</p>
+                    </div>
+                    <div class="row g-3" id="summary-results">
+                        <!-- Results injected by JS -->
+                    </div>
+                </div>
+                <div class="modal-footer border-0 justify-content-center">
+                    <button type="button" class="btn btn-primary px-4 rounded-pill" data-bs-dismiss="modal">Tiếp tục chơi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Toggle tool panel visibility message
+        const observer = new MutationObserver(() => {
+            const toolPanel = document.getElementById('tool-panel');
+            const emptyMsg = document.getElementById('empty-tool-msg');
+            if (toolPanel.classList.contains('d-none')) {
+                emptyMsg.classList.remove('d-none');
+            } else {
+                emptyMsg.classList.add('d-none');
+            }
+        });
+        observer.observe(document.getElementById('tool-panel'), { attributes: true });
+    </script>
+</body>
+</html>
